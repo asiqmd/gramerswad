@@ -87,7 +87,7 @@ export default async function LandingPage({ params }: PageProps<"/landing/[slug]
             </div>
             {lead.compareAtPrice && lead.compareAtPrice > lead.price && <p className="mt-1 font-semibold text-green">আপনি বাঁচাচ্ছেন {taka(lead.compareAtPrice - lead.price)}</p>}
             <p className="mt-2 flex items-center gap-2 text-sm text-green">
-              <HandCoins className="size-4 shrink-0" aria-hidden /> গ্রামের দামে — দালাল ছাড়া, সরাসরি গ্রাম থেকে
+              <HandCoins className="size-4 shrink-0" aria-hidden /> গ্রামের দামে — সরাসরি গ্রাম থেকে
             </p>
             {offerLive && lp.offerEndsAt && <Countdown endsAt={lp.offerEndsAt} />}
             {totalLeft > 0 && totalLeft <= 15 && <p className="mt-3 rounded-lg bg-orange/10 px-3 py-2 text-sm font-semibold text-orange-dark">স্টকে আর মাত্র {bnDigits(totalLeft)}টি আছে</p>}

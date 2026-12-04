@@ -71,7 +71,7 @@ export function BuyBox({
         <p className="mt-1.5 flex items-center gap-1.5 text-sm text-green">
           <HandCoins className="size-4 shrink-0" aria-hidden />
           <span>
-            <b>গ্রামের দামে</b> — দালাল ছাড়া, সরাসরি গ্রাম থেকে
+            <b>গ্রামের দামে</b> — সরাসরি গ্রাম থেকে
           </span>
         </p>
       </div>

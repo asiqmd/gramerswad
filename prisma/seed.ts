@@ -412,7 +412,7 @@ async function seedCatalogue() {
 
   await db.banner.createMany({
     data: [
-      { title: "গ্রামের স্বাদ, গ্রামের দামে", subtitle: "দালাল ছাড়া, গ্রাম থেকে সরাসরি আপনার ঘরে", image: "/img/village.jpg", link: "/collections/all", position: "HERO_MAIN", sortOrder: 0 },
+      { title: "গ্রামের স্বাদ, গ্রামের দামে", subtitle: "গ্রাম থেকে সরাসরি আপনার ঘরে", image: "/img/village.jpg", link: "/collections/all", position: "HERO_MAIN", sortOrder: 0 },
       { title: "শীতের খেজুর গুড় এসে গেছে", subtitle: "যশোরের গাছির হাত থেকে সরাসরি — গ্রামের দামে", image: "/img/courtyard.jpg", link: "/collections/gur", position: "HERO_MAIN", sortOrder: 1 },
       { title: "ঘানি ভাঙা সরিষার তেল", subtitle: "কাঠের ঘানি থেকে সরাসরি আপনার রান্নাঘরে — গ্রামের দামে", image: "/img/mustard.jpg", link: "/products/ghani-sorishar-tel", position: "HERO_MAIN", sortOrder: 2 },
       { title: "কম্বোতে আরও সাশ্রয়", subtitle: "গ্রামের দাম, একসাথে কিনলে আরও কম", image: "/img/still.jpg", link: "/collections/combo", position: "HERO_SIDE", sortOrder: 0 },
