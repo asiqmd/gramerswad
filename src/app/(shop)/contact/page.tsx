@@ -15,6 +15,7 @@ export default async function ContactPage() {
     { icon: Clock, label: "সময়", value: "প্রতিদিন সকাল ৯টা – রাত ৯টা" },
   ].filter(Boolean) as { icon: typeof Phone; label: string; value: string; href?: string }[];
   const legal = [
+    ["প্রতিষ্ঠান", s.companyName],
     ["ট্রেড লাইসেন্স", s.tradeLicense],
     ["TIN / VAT", s.tin],
     ["DBID", s.dbid],

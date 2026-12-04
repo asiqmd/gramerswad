@@ -17,7 +17,7 @@ function hash(phone: string, code: string) {
     .digest("hex");
 }
 
-export type OtpPurpose = "CHECKOUT" | "LOGIN";
+export type OtpPurpose = "CHECKOUT";
 
 export async function issueOtp(phone: string, purpose: OtpPurpose, ip?: string | null) {
   const now = Date.now();

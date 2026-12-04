@@ -104,7 +104,7 @@ export async function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col gap-2 py-4 text-xs text-cream/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {bnDigits(new Date().getFullYear())} {s.storeName}। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p>© {bnDigits(new Date().getFullYear())} {s.companyName || s.storeName}। সর্বস্বত্ব সংরক্ষিত।</p>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
             {s.tradeLicense && <span>ট্রেড লাইসেন্স: {s.tradeLicense}</span>}
             {s.tin && <span>TIN/VAT: {s.tin}</span>}

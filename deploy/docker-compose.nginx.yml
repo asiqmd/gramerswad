@@ -1,0 +1,12 @@
+# For a VPS whose ports 80/443 already belong to the host's nginx (for example, next to another
+# site). Caddy is not started; the app listens on 127.0.0.1:3100 only and nginx proxies to it
+# (see deploy/nginx-gramerswad.conf).
+#
+# Use it by adding this line to .env, so every plain `docker compose` command picks it up:
+#   COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.nginx.yml
+services:
+  caddy:
+    profiles: ["caddy"]
+  app:
+    ports:
+      - "127.0.0.1:3100:3000"

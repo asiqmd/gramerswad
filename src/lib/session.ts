@@ -54,10 +54,6 @@ export async function setCustomerPhone(phone: string) {
   await setCookie("gs_c", await sign({ phone }, CUSTOMER_AGE), CUSTOMER_AGE);
 }
 
-export async function clearCustomer() {
-  (await cookies()).delete("gs_c");
-}
-
 // ───────────── orders placed on this device ─────────────
 
 export async function getDeviceOrders(): Promise<string[]> {

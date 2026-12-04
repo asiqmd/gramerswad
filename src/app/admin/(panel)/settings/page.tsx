@@ -38,6 +38,7 @@ export default async function SettingsPage() {
           <ActionForm action={saveStoreAction} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Store name" name="storeName" defaultValue={s.storeName} lang="bn" />
+              <Field label="Company (legal name)" name="companyName" defaultValue={s.companyName} placeholder="Gramer Swad Agro" hint="Copyright line, invoices and the contact page." />
               <Field label="Tagline" name="tagline" defaultValue={s.tagline} lang="bn" />
               <Field label="Hotline (shown on the site)" name="hotline" defaultValue={s.hotline} placeholder="09XXXXXXXXX" />
               <Field label="WhatsApp number" name="whatsapp" defaultValue={s.whatsapp ? s.whatsapp.replace(/^88/, "") : ""} placeholder="01XXXXXXXXX" hint="Shows a WhatsApp order button on products." />

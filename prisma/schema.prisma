@@ -494,7 +494,7 @@ model Review {
 model OtpCode {
   id         Int       @id @default(autoincrement())
   phone      String
-  purpose    String // CHECKOUT | LOGIN
+  purpose    String // CHECKOUT
   codeHash   String
   attempts   Int       @default(0)
   expiresAt  DateTime

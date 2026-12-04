@@ -32,6 +32,8 @@ export default async function HomePage() {
     "@context": "https://schema.org",
     "@type": "OnlineStore",
     name: s.storeName,
+    ...(s.companyName ? { legalName: s.companyName } : {}),
+    ...(s.address ? { address: { "@type": "PostalAddress", streetAddress: s.address, addressCountry: "BD" } } : {}),
     url: site,
     logo: `${site}/brand/mark-full-square.svg`,
     ...(s.hotline ? { telephone: s.hotline } : {}),

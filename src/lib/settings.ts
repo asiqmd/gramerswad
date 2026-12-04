@@ -4,6 +4,7 @@ export type OtpMode = "off" | "new" | "all";
 
 export type StoreSettings = {
   storeName: string;
+  companyName: string; // legal business name, for the copyright line, invoices and the contact page
   tagline: string;
   hotline: string;
   whatsapp: string; // 8801XXXXXXXXX for wa.me
@@ -30,11 +31,12 @@ export type StoreSettings = {
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   storeName: "গ্রামের স্বাদ",
+  companyName: "Gramer Swad Agro",
   tagline: "গ্রামের স্বাদ, গ্রামের দামে",
   hotline: "",
   whatsapp: "",
   email: "",
-  address: "",
+  address: "Baneswar Bazar, Puthia, Rajshahi",
   tradeLicense: "",
   tin: "",
   dbid: "",

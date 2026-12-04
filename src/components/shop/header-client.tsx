@@ -141,9 +141,6 @@ export function MobileMenu({ categories, hotline }: { categories: NavCategory[];
               <Link href="/track" className="block px-4 py-3 text-[15px] hover:bg-cream">
                 অর্ডার ট্র্যাক করুন
               </Link>
-              <Link href="/account" className="block px-4 py-3 text-[15px] hover:bg-cream">
-                আমার অর্ডার
-              </Link>
               <Link href="/pages/about" className="block px-4 py-3 text-[15px] hover:bg-cream">
                 আমাদের কথা
               </Link>
