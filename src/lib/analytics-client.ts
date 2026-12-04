@@ -16,8 +16,15 @@ export function trackEvent(
   name: "ViewContent" | "AddToCart" | "InitiateCheckout" | "Purchase" | "Search",
   data: { items?: Item[]; value?: number; search?: string; orderNumber?: string },
   eventId?: string,
+  attempt = 0,
 ) {
   if (typeof window === "undefined") return;
+  // On a first page load this can run before the Pixel / GA scripts have defined fbq / gtag
+  // (they load afterInteractive). Wait for them for up to ~3 s instead of dropping the event.
+  if (!window.fbq && !window.gtag) {
+    if (attempt < 20) setTimeout(() => trackEvent(name, data, eventId, attempt + 1), 150);
+    return;
+  }
   const value = data.value != null ? taka(data.value) : undefined;
   try {
     if (window.fbq) {

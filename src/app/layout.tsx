@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   description: "ঘানি ভাঙা সরিষার তেল, খাঁটি মধু, খেজুর গুড়, গাওয়া ঘি, দেশি চাল-ডাল — সরাসরি গ্রাম থেকে, গ্রামের দামে। সারা দেশে ক্যাশ অন ডেলিভারি।",
   icons: { icon: "/brand/favicon.svg", apple: "/brand/app-icon.svg" },
   openGraph: { type: "website", locale: "bn_BD", siteName: "গ্রামের স্বাদ", images: ["/img/village.jpg"] },
+  // Meta Business → Brand safety → Domains: the code from the meta-tag option
+  ...(process.env.FB_DOMAIN_VERIFICATION ? { other: { "facebook-domain-verification": process.env.FB_DOMAIN_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
