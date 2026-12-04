@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   LayoutList,
   LogOut,
+  Megaphone,
   Menu,
   MessageSquareText,
   Package,
@@ -55,6 +56,7 @@ const GROUPS: { label?: string; items: Item[] }[] = [
     items: [
       { href: "/admin/coupons", label: "Coupons", icon: Ticket, roles: ["OWNER", "MANAGER"] },
       { href: "/admin/banners", label: "Banners", icon: ImageIcon, roles: ["OWNER", "MANAGER"] },
+      { href: "/admin/landing", label: "Landing pages", icon: Megaphone, roles: ["OWNER", "MANAGER"] },
       { href: "/admin/home-sections", label: "Home sections", icon: LayoutList, roles: ["OWNER", "MANAGER"] },
       { href: "/admin/pages", label: "Pages", icon: FileText, roles: ["OWNER", "MANAGER"] },
     ],

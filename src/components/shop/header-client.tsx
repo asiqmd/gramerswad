@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronRight, House, LayoutGrid, Menu, Phone, ShoppingBag, Truck, User, X } from "lucide-react";
+import { ChevronRight, House, LayoutGrid, Menu, Phone, ShoppingBag, Truck, X } from "lucide-react";
 import { cartCount, cartSubtotal, useCart, useHydrated } from "./cart-store";
 import { bnDigits } from "@/lib/bn";
 import { taka } from "@/lib/money";
@@ -78,10 +78,6 @@ export function MobileBottomNav() {
       <Link href="/track" className={`${item} ${on("/track")}`}>
         <Truck className="size-5" aria-hidden />
         ট্র্যাক
-      </Link>
-      <Link href="/account" className={`${item} ${on("/account")}`}>
-        <User className="size-5" aria-hidden />
-        অ্যাকাউন্ট
       </Link>
     </nav>
   );

@@ -30,7 +30,7 @@ export type StoreSettings = {
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   storeName: "গ্রামের স্বাদ",
-  tagline: "গ্রামের বাড়ির খাঁটি স্বাদ",
+  tagline: "গ্রামের স্বাদ, গ্রামের দামে",
   hotline: "",
   whatsapp: "",
   email: "",
@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   dbid: "",
   facebookUrl: "",
   messengerUrl: "",
-  announcement: "সারা দেশে ক্যাশ অন ডেলিভারি · পণ্য হাতে পেয়ে টাকা দিন",
+  announcement: "গ্রামের স্বাদ, গ্রামের দামে · সারা দেশে ক্যাশ অন ডেলিভারি",
   freeDeliveryThreshold: 0,
   otpMode: "new",
   maxOrdersPerPhone24h: 3,

@@ -6,6 +6,22 @@ import { STATUS_LABEL_BN, TRACK_STEPS } from "@/lib/order-status";
 import { taka } from "@/lib/money";
 import { bnDigits } from "@/lib/bn";
 
+const BADGE_TONE: Partial<Record<PublicOrder["status"], string>> = {
+  DELIVERED: "bg-green-50 text-green",
+  PARTIAL_DELIVERED: "bg-green-50 text-green",
+  CANCELLED: "bg-stone-100 text-muted",
+  RETURNED: "bg-stone-100 text-muted",
+  RETURNING: "bg-stone-100 text-muted",
+};
+
+export function StatusBadge({ status }: { status: PublicOrder["status"] }) {
+  return (
+    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${BADGE_TONE[status] ?? "bg-orange-50 text-orange-dark"}`}>
+      {STATUS_LABEL_BN[status]}
+    </span>
+  );
+}
+
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" });
 

@@ -207,6 +207,7 @@ const orderSchema = z.object({
   draftToken: z.string().max(64).optional(),
   acceptTerms: z.literal(true, { error: "শর্তাবলিতে সম্মতি দিন" }),
   pageUrl: z.string().max(500).optional(),
+  landingPageId: z.number().int().positive().optional(),
 });
 
 export type PlaceResult =
@@ -245,6 +246,16 @@ export async function placeOrderAction(raw: unknown): Promise<PlaceResult> {
     await setCustomerPhone(phone);
   }
 
+  // orders from a landing page are attributed to it (only for its own product)
+  let landingPageId: number | null = null;
+  if (d.landingPageId) {
+    const lp = await db.landingPage.findFirst({ where: { id: d.landingPageId, isActive: true }, select: { id: true, productId: true } });
+    if (lp) {
+      const own = await db.variant.count({ where: { id: { in: d.items.map((i) => i.variantId) }, productId: lp.productId } });
+      if (own === d.items.length) landingPageId = lp.id;
+    }
+  }
+
   try {
     const { order } = await placeOrder({
       idempotencyKey: d.idempotencyKey,
@@ -260,7 +271,8 @@ export async function placeOrderAction(raw: unknown): Promise<PlaceResult> {
       ip,
       userAgent: ua,
       elapsedMs: d.elapsedMs ?? null,
-      source: "web",
+      source: landingPageId ? "landing" : "web",
+      landingPageId,
       abandonedToken: d.draftToken ?? null,
     });
     await db.customer.updateMany({ where: { phone, phoneVerifiedAt: null }, data: d.otp ? { phoneVerifiedAt: new Date() } : {} });

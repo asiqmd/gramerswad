@@ -6,7 +6,7 @@ import { uploadImage } from "./upload";
 import { toast } from "./toast";
 
 /** Uploads an image and keeps its URL in a hidden input, so it posts with the form. */
-export function ImageField({ name, folder, defaultValue, label = "Image", aspect = "aspect-square", hint }: { name: string; folder: "products" | "banners" | "categories" | "brands"; defaultValue?: string | null; label?: string; aspect?: string; hint?: string }) {
+export function ImageField({ name, folder, defaultValue, label = "Image", aspect = "aspect-square", hint }: { name: string; folder: "products" | "banners" | "categories" | "brands" | "landing"; defaultValue?: string | null; label?: string; aspect?: string; hint?: string }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);

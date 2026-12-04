@@ -1,13 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getFeaturedCategories, getHome } from "@/lib/catalog";
+import { getFeaturedCategories, getHome, listProducts, type ProductCard } from "@/lib/catalog";
+import { VillagePrice } from "@/components/shop/village-price";
+import { LandingSpotlight } from "@/components/shop/landing-spotlight";
+import { getHomeLandings } from "@/lib/landing";
 import { getCachedSettings } from "@/lib/settings-cache";
 import { HeroSlider } from "@/components/shop/hero-slider";
 import { Rail } from "@/components/shop/rail";
 import { bnDigits } from "@/lib/bn";
 
 export default async function HomePage() {
-  const [home, cats, s] = await Promise.all([getHome(), getFeaturedCategories(), getCachedSettings()]);
+  const [home, cats, s, popular, landings] = await Promise.all([
+    getHome(),
+    getFeaturedCategories(),
+    getCachedSettings(),
+    listProducts({ sort: "popular", perPage: 60 }),
+    getHomeLandings(),
+  ]);
+  // the haat price board: the best seller of each category, so the board shows the whole range
+  const board: ProductCard[] = [];
+  const seen = new Set<string>();
+  for (const p of popular?.items ?? []) {
+    if (p.isCombo || seen.has(p.categoryName) || !p.variants.some((v) => v.available > 0)) continue;
+    seen.add(p.categoryName);
+    board.push(p);
+    if (board.length === 6) break;
+  }
   const side = home.heroSide[0];
   const site = process.env.SITE_URL || "http://localhost:3000";
   const jsonLd = {
@@ -43,6 +61,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <LandingSpotlight items={landings} />
+
       {cats.length > 0 && (
         <section className="container-x mt-8 sm:mt-10" aria-labelledby="cats-title">
           <h2 id="cats-title" className="relative mb-3 pl-3 text-xl font-bold before:absolute before:top-1 before:bottom-1 before:left-0 before:w-1 before:rounded before:bg-orange sm:text-2xl">
@@ -63,6 +83,8 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+
+      {board.length >= 3 && <VillagePrice items={board} />}
 
       {home.sections.map((sec) => (
         <Rail key={sec.id} title={sec.title} href={sec.href} items={sec.products} />
