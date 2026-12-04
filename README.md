@@ -54,7 +54,7 @@ Fonts (Google Fonts, free): **Noto Serif Bengali** 800 for the name and big head
 
 A Next.js 16 + PostgreSQL shop modelled on the big Bangladeshi grocery shops: Bangla storefront, English admin at `/admin`, **cash on delivery only**.
 
-**Shop:** home with banners and product rails, categories with filters, search, product pages (sizes, combos, reviews, WhatsApp/call ordering), cart drawer, one-product landing pages with the order form built in (`/landing/<slug>`, shown in a home page "বিশেষ অফার" section), guest checkout with optional SMS code, delivery fee by zone and weight, coupons, order tracking, "My orders" by phone login, policy pages.
+**Shop:** home with banners and product rails, categories with filters, search, product pages (sizes, combos, reviews, WhatsApp/call ordering), cart drawer, one-product landing pages with the order form built in (`/landing/<slug>`, shown in a home page "বিশেষ অফার" section), guest checkout with optional SMS code, delivery fee by zone and weight, coupons, order tracking by order number or phone, policy pages.
 
 **Admin:** dashboard, orders (confirm → pack → book Steadfast → delivered/returned, bulk actions, invoices and labels, edit before shipping, fraud check, 48-hour handover timer), phone orders, abandoned checkouts, products and combos, categories and brands, inventory with a full stock ledger, customers and blocking, coupons, banners, landing pages (headline, photo, YouTube/Facebook video, benefits, gallery, FAQ, offer countdown; orders and revenue per page), home sections, pages, reviews, delivery zones, settings, staff with roles (owner / manager / packer), reports with CSV export, activity log.
 

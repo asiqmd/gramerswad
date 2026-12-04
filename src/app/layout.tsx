@@ -27,7 +27,7 @@ const site = process.env.SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: { default: "গ্রামের স্বাদ — গ্রামের স্বাদ, গ্রামের দামে", template: "%s | গ্রামের স্বাদ" },
-  description: "ঘানি ভাঙা সরিষার তেল, খাঁটি মধু, খেজুর গুড়, গাওয়া ঘি, দেশি চাল-ডাল — দালাল ছাড়া সরাসরি গ্রাম থেকে, গ্রামের দামে। সারা দেশে ক্যাশ অন ডেলিভারি।",
+  description: "ঘানি ভাঙা সরিষার তেল, খাঁটি মধু, খেজুর গুড়, গাওয়া ঘি, দেশি চাল-ডাল — সরাসরি গ্রাম থেকে, গ্রামের দামে। সারা দেশে ক্যাশ অন ডেলিভারি।",
   icons: { icon: "/brand/favicon.svg", apple: "/brand/app-icon.svg" },
   openGraph: { type: "website", locale: "bn_BD", siteName: "গ্রামের স্বাদ", images: ["/img/village.jpg"] },
 };

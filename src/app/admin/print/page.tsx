@@ -64,7 +64,7 @@ export default async function PrintPage({ searchParams }: PageProps<"/admin/prin
               </section>
               {o.note && <p className="border-t border-black pt-1 text-[9pt]">Note: {o.note}</p>}
               <footer className="mt-1 border-t border-black pt-1 text-[8pt]">
-                From: {s.storeName}
+                From: {s.companyName || s.storeName}
                 {s.hotline ? ` · ${s.hotline}` : ""}
                 {s.address ? ` · ${s.address}` : ""}
                 <br />
@@ -81,7 +81,7 @@ export default async function PrintPage({ searchParams }: PageProps<"/admin/prin
                       {s.storeName}
                     </p>
                     <p className="text-[9pt] text-stone-600">
-                      {[s.address, s.hotline, s.email].filter(Boolean).join(" · ") || "gramerswad.com"}
+                      {[s.companyName, s.address, s.hotline, s.email].filter(Boolean).join(" · ") || "gramerswad.com"}
                     </p>
                     {(s.tradeLicense || s.tin || s.dbid) && (
                       <p className="text-[8pt] text-stone-500">

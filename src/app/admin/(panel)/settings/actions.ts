@@ -26,6 +26,7 @@ export async function saveStoreAction(fd: FormData): Promise<ActionResult> {
     if (email && !/^\S+@\S+\.\S+$/.test(email)) throw new UserError("Invalid email.", { email: "Invalid" });
     const patch: Partial<StoreSettings> = {
       storeName: str(fd, "storeName") || "গ্রামের স্বাদ",
+      companyName: str(fd, "companyName").slice(0, 120),
       tagline: str(fd, "tagline"),
       hotline: str(fd, "hotline"),
       whatsapp: wa ? `88${wa}` : "",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronDown, Phone, Truck, User } from "lucide-react";
+import { ChevronDown, Phone, Truck } from "lucide-react";
 import { getNavCategories } from "@/lib/catalog";
 import { getCachedSettings } from "@/lib/settings-cache";
 import { bnDigits } from "@/lib/bn";
@@ -30,12 +30,9 @@ export async function Header() {
         <Suspense fallback={<div className="hidden h-11 flex-1 md:block" />}>
           <SearchBox className="mx-auto hidden max-w-xl flex-1 md:block" />
         </Suspense>
-        <nav className="ml-auto flex items-center gap-1" aria-label="অ্যাকাউন্ট">
-          <Link href="/track" className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-black/5 lg:flex">
-            <Truck className="size-5 text-green" aria-hidden /> অর্ডার ট্র্যাক
-          </Link>
-          <Link href="/account" className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-black/5 md:flex">
-            <User className="size-5 text-green" aria-hidden /> <span className="hidden lg:inline">আমার অর্ডার</span>
+        <nav className="ml-auto flex items-center gap-1" aria-label="অর্ডার ও কার্ট">
+          <Link href="/track" className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-black/5 md:flex" aria-label="অর্ডার ট্র্যাক">
+            <Truck className="size-5 text-green" aria-hidden /> <span className="hidden lg:inline">অর্ডার ট্র্যাক</span>
           </Link>
           <CartButton />
         </nav>

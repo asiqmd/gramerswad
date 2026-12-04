@@ -8,7 +8,7 @@ import { Logo } from "./logo";
 export async function Footer() {
   const [cats, pages, s] = await Promise.all([getNavCategories(), getFooterPages(), getCachedSettings()]);
   const promises = [
-    { icon: HandCoins, title: "গ্রামের দামে", text: "দালাল ছাড়া, সরাসরি গ্রাম থেকে" },
+    { icon: HandCoins, title: "গ্রামের দামে", text: "সরাসরি গ্রাম থেকে" },
     { icon: Banknote, title: "ক্যাশ অন ডেলিভারি", text: "৬৪ জেলায়, পণ্য হাতে পেয়ে টাকা" },
     { icon: RotateCcw, title: "সহজ রিটার্ন", text: "সমস্যা হলে সঙ্গে সঙ্গে ফেরত" },
     { icon: Leaf, title: "খাঁটি ও ভেজালমুক্ত", text: "সরাসরি উৎস থেকে" },
@@ -33,7 +33,7 @@ export async function Footer() {
       <div className="container-x grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo reverse />
-          <p className="mt-3 text-sm leading-6 text-cream/75">{s.tagline}। কৃষক, গাছি আর মৌয়ালদের কাছ থেকে সরাসরি আপনার রান্নাঘরে — মাঝখানে কোনো দালাল নেই।</p>
+          <p className="mt-3 text-sm leading-6 text-cream/75">{s.tagline}। কৃষক, গাছি আর মৌয়ালদের কাছ থেকে সরাসরি আপনার রান্নাঘরে।</p>
           {s.facebookUrl && (
             <a href={s.facebookUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-white underline underline-offset-2">
               ফেসবুক পেজ
@@ -104,7 +104,7 @@ export async function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col gap-2 py-4 text-xs text-cream/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {bnDigits(new Date().getFullYear())} {s.storeName}। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p>© {bnDigits(new Date().getFullYear())} {s.companyName || s.storeName}। সর্বস্বত্ব সংরক্ষিত।</p>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
             {s.tradeLicense && <span>ট্রেড লাইসেন্স: {s.tradeLicense}</span>}
             {s.tin && <span>TIN/VAT: {s.tin}</span>}

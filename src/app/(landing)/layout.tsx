@@ -27,7 +27,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
       <footer className="bg-green-dark pb-24 text-cream/80 lg:pb-0">
         <div className="container-x flex flex-col gap-3 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {bnDigits(new Date().getFullYear())} {s.storeName} · {s.tagline}
+            © {bnDigits(new Date().getFullYear())} {s.companyName || s.storeName} · {s.tagline}
           </p>
           <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="নীতিমালা">
             <Link href="/" className="hover:text-white hover:underline">

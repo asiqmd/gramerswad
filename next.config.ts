@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // the phone-login "My orders" page was removed; old links go to order tracking
+  async redirects() {
+    return [
+      { source: "/account", destination: "/track", permanent: true },
+      { source: "/account/:path*", destination: "/track", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -10,6 +10,8 @@ coverage
 playwright-report
 test-results
 tests
+playwright.config.ts
+vitest.config.mts
 tools
 assets
 brand
