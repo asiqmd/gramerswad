@@ -86,8 +86,6 @@ export default async function HomePage() {
         </section>
       )}
 
-      {board.length >= 3 && <VillagePrice items={board} />}
-
       {home.sections.map((sec) => (
         <Rail key={sec.id} title={sec.title} href={sec.href} items={sec.products} />
       ))}
@@ -123,6 +121,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {board.length >= 3 && <VillagePrice items={board} />}
     </>
   );
 }
