@@ -52,6 +52,7 @@ function toPublic(o: FullOrder) {
       : null,
     items: o.items.map((i) => ({
       id: i.id,
+      variantId: i.variantId,
       name: i.productName,
       label: i.variantLabel,
       quantity: i.quantity,

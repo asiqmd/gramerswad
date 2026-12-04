@@ -31,7 +31,7 @@ export default async function OrderPage({ params }: PageProps<"/order/[number]">
 
   return (
     <div className="container-x max-w-4xl pt-6">
-      <PurchaseTracker number={o.number} total={o.total} items={o.items.map((i) => ({ id: i.id, name: i.name, price: i.unitPrice, quantity: i.quantity, variant: i.label }))} />
+      <PurchaseTracker number={o.number} total={o.total} items={o.items.map((i) => ({ id: i.variantId, name: i.name, price: i.unitPrice, quantity: i.quantity, variant: i.label }))} />
       <div className="card mb-4 flex flex-col items-center gap-2 bg-green-50 px-4 py-8 text-center">
         <CircleCheck className="size-14 text-green" aria-hidden />
         <h1 className="text-2xl font-extrabold text-green sm:text-3xl">ধন্যবাদ, {o.customerName}! অর্ডার পেয়েছি।</h1>
