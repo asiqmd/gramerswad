@@ -1,0 +1,19 @@
+/* গ্রামের স্বাদ brand colours and fonts. Import or copy into any project. */
+@import url("https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@700;800&display=swap");
+
+:root {
+  --gs-green: #1D5A2C;
+  --gs-orange: #E2732F;
+  --gs-orange-dark: #B5541A;
+  --gs-leaf: #6BA539;
+  --gs-leaf-light: #9CCB6B;
+  --gs-cream: #F7F1E3;
+  --gs-ink: #1B1F16;
+  --gs-muted: #5E6152;
+  --gs-kraft: #D8B98A;
+  --gs-white: #FFFFFF;
+
+  --gs-font-wordmark: "Noto Serif Bengali", serif;
+  --gs-font-heading: "Anek Bangla", "Hind Siliguri", sans-serif;
+  --gs-font-body: "Hind Siliguri", sans-serif;
+}

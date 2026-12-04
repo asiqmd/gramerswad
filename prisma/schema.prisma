@@ -1,0 +1,558 @@
+// গ্রামের স্বাদ — data model.
+// Money is stored as integer paisa (৳1 = 100). Weights in grams.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── catalogue ─────────────────────────────
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String // Bangla
+  nameEn      String?
+  slug        String     @unique
+  description String?
+  image       String?
+  parentId    Int?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  showInNav   Boolean    @default(true)
+  isFeatured  Boolean    @default(false)
+  products    Product[]
+  sections    HomeSection[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId])
+}
+
+model Brand {
+  id       Int       @id @default(autoincrement())
+  name     String
+  slug     String    @unique
+  logo     String?
+  products Product[]
+}
+
+model Product {
+  id               Int            @id @default(autoincrement())
+  name             String // Bangla
+  nameEn           String?
+  slug             String         @unique
+  shortDescription String?
+  description      String         @default("")
+  categoryId       Int
+  category         Category       @relation(fields: [categoryId], references: [id])
+  brandId          Int?
+  brand            Brand?         @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  isCombo          Boolean        @default(false)
+  isActive         Boolean        @default(true)
+  isFeatured       Boolean        @default(false)
+  isBestSeller     Boolean        @default(false)
+  isNew            Boolean        @default(false)
+  freeDelivery     Boolean        @default(false)
+  // food information (Digital Commerce Guidelines 2021)
+  origin           String?
+  ingredients      String?
+  shelfLife        String?
+  storage          String?
+  bstiNumber       String?
+  seoTitle         String?
+  seoDescription   String?
+  sortOrder        Int            @default(0)
+  soldCount        Int            @default(0)
+  images           ProductImage[]
+  variants         Variant[]
+  reviews          Review[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([isActive, sortOrder])
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+}
+
+model Variant {
+  id                Int             @id @default(autoincrement())
+  productId         Int
+  product           Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label             String // e.g. "১ কেজি"
+  sku               String          @unique
+  price             Int // paisa
+  compareAtPrice    Int?
+  stockOnHand       Int             @default(0)
+  stockReserved     Int             @default(0)
+  weightGrams       Int             @default(500)
+  lowStockThreshold Int             @default(5)
+  isActive          Boolean         @default(true)
+  sortOrder         Int             @default(0)
+  comboItems        ComboItem[]     @relation("ComboOwner")
+  usedInCombos      ComboItem[]     @relation("ComboComponent")
+  orderItems        OrderItem[]
+  movements         StockMovement[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([productId])
+}
+
+// A combo product has one variant whose stock comes from its components.
+model ComboItem {
+  id                 Int     @id @default(autoincrement())
+  comboVariantId     Int
+  comboVariant       Variant @relation("ComboOwner", fields: [comboVariantId], references: [id], onDelete: Cascade)
+  componentVariantId Int
+  componentVariant   Variant @relation("ComboComponent", fields: [componentVariantId], references: [id], onDelete: Restrict)
+  quantity           Int     @default(1)
+
+  @@unique([comboVariantId, componentVariantId])
+}
+
+enum StockReason {
+  ORDER_RESERVE // order placed: reserved +
+  ORDER_RELEASE // order cancelled / edited: reserved -
+  ORDER_SHIP // handed to courier: onHand -, reserved -
+  RETURN_RESTOCK // returned parcel received: onHand +
+  ADJUSTMENT // manual correction
+  RESTOCK // new stock arrived
+}
+
+model StockMovement {
+  id            Int         @id @default(autoincrement())
+  variantId     Int
+  variant       Variant     @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  onHandDelta   Int         @default(0)
+  reservedDelta Int         @default(0)
+  onHandAfter   Int
+  reservedAfter Int
+  reason        StockReason
+  orderId       Int?
+  order         Order?      @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  staffId       Int?
+  staff         StaffUser?  @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  note          String?
+  createdAt     DateTime    @default(now())
+
+  @@index([variantId, createdAt])
+  @@index([orderId])
+}
+
+// ───────────────────────────── places & delivery ─────────────────────────────
+
+model DeliveryZone {
+  id              Int        @id @default(autoincrement())
+  code            String     @unique // INSIDE_DHAKA, SUB_DHAKA, OUTSIDE_DHAKA
+  name            String // Bangla
+  baseFee         Int // paisa, covers baseWeightGrams
+  baseWeightGrams Int        @default(1000)
+  extraPerKg      Int        @default(0) // paisa per started extra kg
+  etaText         String // e.g. "১-২ দিন"
+  sortOrder       Int        @default(0)
+  districts       District[]
+  thanas          Thana[]
+  orders          Order[]
+}
+
+model District {
+  id      Int          @id @default(autoincrement())
+  name    String       @unique // English, as couriers use
+  bnName  String
+  zoneId  Int
+  zone    DeliveryZone @relation(fields: [zoneId], references: [id])
+  thanas  Thana[]
+  orders  Order[]
+  address Address[]
+}
+
+model Thana {
+  id         Int           @id @default(autoincrement())
+  districtId Int
+  district   District      @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  name       String
+  bnName     String
+  // overrides the district's zone (e.g. Savar is in Dhaka district but a suburb)
+  zoneId     Int?
+  zone       DeliveryZone? @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  orders     Order[]
+  address    Address[]
+
+  @@unique([districtId, name])
+}
+
+// ───────────────────────────── customers ─────────────────────────────
+
+model Customer {
+  id              Int        @id @default(autoincrement())
+  phone           String     @unique // 01XXXXXXXXX
+  name            String
+  email           String?
+  isBlocked       Boolean    @default(false)
+  blockReason     String?
+  notes           String?
+  phoneVerifiedAt DateTime?
+  marketingOptIn  Boolean    @default(false)
+  addresses       Address[]
+  orders          Order[]
+  reviews         Review[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model Address {
+  id         Int       @id @default(autoincrement())
+  customerId Int
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String
+  districtId Int
+  district   District  @relation(fields: [districtId], references: [id])
+  thanaId    Int?
+  thana      Thana?    @relation(fields: [thanaId], references: [id], onDelete: SetNull)
+  line       String
+  isDefault  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([customerId])
+}
+
+// ───────────────────────────── orders ─────────────────────────────
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  PARTIAL_DELIVERED
+  ON_HOLD
+  CANCELLED
+  RETURNING
+  RETURNED
+}
+
+model Order {
+  id             Int              @id @default(autoincrement())
+  number         String           @unique // GS-261204-0001
+  status         OrderStatus      @default(PENDING)
+  customerId     Int
+  customer       Customer         @relation(fields: [customerId], references: [id])
+  // snapshot of the delivery details at order time
+  customerName   String
+  customerPhone  String
+  customerEmail  String?
+  districtId     Int
+  district       District         @relation(fields: [districtId], references: [id])
+  thanaId        Int?
+  thana          Thana?           @relation(fields: [thanaId], references: [id], onDelete: SetNull)
+  districtName   String
+  thanaName      String?
+  addressLine    String
+  zoneId         Int
+  zone           DeliveryZone     @relation(fields: [zoneId], references: [id])
+  zoneName       String
+  // money (paisa)
+  subtotal       Int
+  discount       Int              @default(0)
+  deliveryFee    Int
+  total          Int
+  codAmount      Int
+  weightGrams    Int              @default(0)
+  // staff adjustments kept across edits (paisa)
+  manualDiscount Int              @default(0)
+  feeOverride    Int?
+  couponId       Int?
+  coupon         Coupon?          @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode     String?
+  note           String?
+  internalNote   String?
+  source         String           @default("web") // web | admin | abandoned
+  riskFlags      String[]         @default([])
+  ip             String?
+  userAgent      String?
+  idempotencyKey String           @unique
+  cancelReason   String?
+  confirmedAt    DateTime?
+  packedAt       DateTime?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  cancelledAt    DateTime?
+  returnedAt     DateTime?
+  items          OrderItem[]
+  events         OrderEvent[]
+  movements      StockMovement[]
+  shipment       CourierShipment?
+  reviews        Review[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([customerPhone])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           Int     @id @default(autoincrement())
+  orderId      Int
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId    Int
+  variant      Variant @relation(fields: [variantId], references: [id])
+  productId    Int
+  productName  String
+  variantLabel String
+  sku          String
+  unitPrice    Int
+  quantity     Int
+  lineTotal    Int
+  isCombo      Boolean @default(false)
+  // for partial delivery: how many the customer kept
+  deliveredQty Int?
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+model OrderEvent {
+  id         Int          @id @default(autoincrement())
+  orderId    Int
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type       String // STATUS | NOTE | EDIT | SMS | COURIER | SYSTEM
+  fromStatus OrderStatus?
+  toStatus   OrderStatus?
+  message    String
+  staffId    Int?
+  staff      StaffUser?   @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model CourierShipment {
+  id               Int       @id @default(autoincrement())
+  orderId          Int       @unique
+  order            Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider         String // steadfast
+  consignmentId    String?
+  trackingCode     String?
+  rawStatus        String?
+  codAmount        Int
+  codCollected     Int?
+  courierFee       Int?
+  settlementStatus String?
+  lastSyncedAt     DateTime?
+  payload          Json?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([provider, consignmentId])
+  @@index([trackingCode])
+}
+
+// Daily counter for human-friendly order numbers.
+model OrderCounter {
+  day   String @id // yymmdd
+  value Int
+}
+
+// ───────────────────────────── marketing & content ─────────────────────────────
+
+enum CouponType {
+  FIXED
+  PERCENT
+  FREE_DELIVERY
+}
+
+model Coupon {
+  id               Int        @id @default(autoincrement())
+  code             String     @unique
+  type             CouponType
+  value            Int        @default(0) // paisa for FIXED, whole percent for PERCENT
+  minSubtotal      Int        @default(0)
+  maxDiscount      Int?
+  usageLimit       Int?
+  usedCount        Int        @default(0)
+  perCustomerLimit Int?
+  startsAt         DateTime?
+  endsAt           DateTime?
+  isActive         Boolean    @default(true)
+  description      String?
+  orders           Order[]
+  createdAt        DateTime   @default(now())
+}
+
+model Banner {
+  id        Int      @id @default(autoincrement())
+  title     String
+  subtitle  String?
+  image     String
+  link      String?
+  position  String   @default("HERO_MAIN") // HERO_MAIN | HERO_SIDE | STRIP
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model HomeSection {
+  id         Int       @id @default(autoincrement())
+  title      String
+  type       String // CATEGORY | BEST_SELLING | NEW | COMBOS | OFFERS | FEATURED
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  limit      Int       @default(10)
+  sortOrder  Int       @default(0)
+  isActive   Boolean   @default(true)
+}
+
+model Page {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  title       String
+  content     String
+  isPublished Boolean  @default(true)
+  showInFooter Boolean @default(true)
+  sortOrder   Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+model Review {
+  id         Int          @id @default(autoincrement())
+  productId  Int
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId Int?
+  customer   Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  orderId    Int?
+  order      Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  name       String
+  rating     Int
+  comment    String
+  status     ReviewStatus @default(PENDING)
+  isVerified Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@index([productId, status])
+}
+
+// ───────────────────────────── checkout support ─────────────────────────────
+
+model OtpCode {
+  id         Int       @id @default(autoincrement())
+  phone      String
+  purpose    String // CHECKOUT | LOGIN
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, purpose, createdAt])
+}
+
+model AbandonedCheckout {
+  id               Int      @id @default(autoincrement())
+  token            String   @unique
+  phone            String
+  name             String?
+  addressLine      String?
+  districtId       Int?
+  items            Json
+  subtotal         Int
+  status           String   @default("OPEN") // OPEN | CALLED | CONVERTED | DISMISSED
+  notes            String?
+  convertedOrderId Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status, updatedAt])
+  @@index([phone])
+}
+
+model BlockEntry {
+  id        Int      @id @default(autoincrement())
+  type      String // PHONE | IP
+  value     String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([type, value])
+}
+
+model SmsLog {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  message   String
+  purpose   String
+  provider  String
+  status    String // SENT | FAILED | LOGGED
+  response  String?
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+// ───────────────────────────── staff & system ─────────────────────────────
+
+enum StaffRole {
+  OWNER
+  MANAGER
+  PACKER
+}
+
+model StaffUser {
+  id           Int             @id @default(autoincrement())
+  email        String          @unique
+  name         String
+  passwordHash String
+  role         StaffRole       @default(MANAGER)
+  isActive     Boolean         @default(true)
+  lastLoginAt  DateTime?
+  events       OrderEvent[]
+  movements    StockMovement[]
+  audits       AuditLog[]
+  createdAt    DateTime        @default(now())
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        Int        @id @default(autoincrement())
+  staffId   Int?
+  staff     StaffUser? @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  data      Json?
+  ip        String?
+  createdAt DateTime   @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

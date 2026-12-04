@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --color-green: #1d5a2c;
+  --color-green-dark: #154320;
+  --color-green-50: #eef5ef;
+  --color-orange: #e2732f;
+  --color-orange-dark: #b5541a;
+  --color-orange-50: #fdf1e8;
+  --color-leaf: #6ba539;
+  --color-leaf-light: #9ccb6b;
+  --color-cream: #f7f1e3;
+  --color-paper: #fbf8f1;
+  --color-ink: #1b1f16;
+  --color-muted: #5e6152;
+  --color-kraft: #d8b98a;
+  --color-line: #e7e0cf;
+
+  --font-sans: var(--font-body), "Hind Siliguri", system-ui, sans-serif;
+  --font-heading: var(--font-head), "Anek Bangla", var(--font-body), sans-serif;
+  --font-mark: var(--font-wordmark), "Noto Serif Bengali", serif;
+
+  --shadow-card: 0 1px 2px rgb(27 31 22 / 0.06), 0 2px 8px rgb(27 31 22 / 0.05);
+  --shadow-pop: 0 10px 30px rgb(27 31 22 / 0.16);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink antialiased;
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    line-height: 1.3;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  /* admin uses its own font stack */
+  .admin {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+    line-height: 1.5;
+  }
+  .admin h1,
+  .admin h2,
+  .admin h3 {
+    font-family: inherit;
+  }
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-orange {
+  @apply btn bg-orange text-white hover:bg-orange-dark;
+}
+@utility btn-green {
+  @apply btn bg-green text-white hover:bg-green-dark;
+}
+@utility btn-outline {
+  @apply btn border border-green text-green hover:bg-green-50;
+}
+@utility btn-ghost {
+  @apply btn text-ink hover:bg-black/5;
+}
+@utility field {
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-[15px] text-ink outline-none transition placeholder:text-muted/70 focus:border-green focus:ring-2 focus:ring-green/15;
+}
+@utility field-error {
+  @apply border-red-500 focus:border-red-500 focus:ring-red-500/15;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-ink;
+}
+@utility card {
+  @apply rounded-xl border border-line bg-white shadow-card;
+}
+@utility prose-bn {
+  @apply text-[15px] leading-7 text-ink;
+  & h2 {
+    @apply mt-8 mb-3 text-xl font-bold text-green;
+  }
+  & h3 {
+    @apply mt-6 mb-2 text-lg font-semibold;
+  }
+  & p {
+    @apply my-3;
+  }
+  & ul {
+    @apply my-3 list-disc space-y-1 pl-6;
+  }
+  & ol {
+    @apply my-3 list-decimal space-y-1 pl-6;
+  }
+  & a {
+    @apply text-green underline underline-offset-2;
+  }
+  & strong {
+    @apply font-semibold;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-drawer {
+  animation: slide-in-right 0.22s ease-out;
+}
+.animate-fade {
+  animation: fade-in 0.18s ease-out;
+}
+.animate-pop {
+  animation: pop 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer,
+  .animate-fade,
+  .animate-pop {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
