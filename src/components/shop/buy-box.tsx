@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, MessageCircle, Phone, ShoppingBag } from "lucide-react";
+import { Check, HandCoins, MessageCircle, Phone, ShoppingBag } from "lucide-react";
 import { useCart, useHydrated } from "./cart-store";
 import { useAddToCart } from "./add-to-cart";
 import { Qty } from "./qty";
@@ -68,6 +68,12 @@ export function BuyBox({
     <div className="space-y-4">
       <div>
         <Price price={v.price} compareAt={v.compareAtPrice} size="lg" />
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-green">
+          <HandCoins className="size-4 shrink-0" aria-hidden />
+          <span>
+            <b>গ্রামের দামে</b> — দালাল ছাড়া, সরাসরি গ্রাম থেকে
+          </span>
+        </p>
       </div>
 
       {variants.length > 1 && (

@@ -15,7 +15,7 @@ const SAFE = /^[a-z0-9][a-z0-9-]{0,60}$/;
 
 export async function saveImage(
   input: Buffer | string,
-  folder: "products" | "banners" | "categories" | "brands",
+  folder: "products" | "banners" | "categories" | "brands" | "landing",
   opts: { name?: string; maxWidth?: number; quality?: number } = {},
 ): Promise<string> {
   const base = opts.name && SAFE.test(opts.name) ? opts.name : crypto.randomBytes(8).toString("hex");

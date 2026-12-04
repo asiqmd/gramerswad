@@ -72,6 +72,7 @@ model Product {
   images           ProductImage[]
   variants         Variant[]
   reviews          Review[]
+  landingPages     LandingPage[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -283,7 +284,9 @@ model Order {
   couponCode     String?
   note           String?
   internalNote   String?
-  source         String           @default("web") // web | admin | abandoned
+  source         String           @default("web") // web | admin | abandoned | landing
+  landingPageId  Int?
+  landingPage    LandingPage?     @relation(fields: [landingPageId], references: [id], onDelete: SetNull)
   riskFlags      String[]         @default([])
   ip             String?
   userAgent      String?
@@ -419,6 +422,36 @@ model HomeSection {
   limit      Int       @default(10)
   sortOrder  Int       @default(0)
   isActive   Boolean   @default(true)
+}
+
+// One-product sales page at /landing/[slug], with its own order form.
+model LandingPage {
+  id             Int       @id @default(autoincrement())
+  slug           String    @unique
+  productId      Int
+  product        Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  title          String
+  subtitle       String?
+  badge          String?
+  heroImage      String?
+  videoUrl       String?
+  ctaText        String    @default("এখনই অর্ডার করুন")
+  benefits       Json      @default("[]") // string[]
+  body           String?
+  gallery        Json      @default("[]") // string[] of image URLs
+  faqs           Json      @default("[]") // {q, a}[]
+  showReviews    Boolean   @default(true)
+  offerEndsAt    DateTime?
+  isActive       Boolean   @default(true)
+  showOnHome     Boolean   @default(true)
+  sortOrder      Int       @default(0)
+  seoTitle       String?
+  seoDescription String?
+  orders         Order[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([isActive, showOnHome, sortOrder])
 }
 
 model Page {

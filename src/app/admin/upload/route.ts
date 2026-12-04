@@ -3,7 +3,7 @@ import { getStaff } from "@/lib/session";
 import { saveImage } from "@/lib/media";
 import { slugify } from "@/lib/admin/action";
 
-const FOLDERS = ["products", "banners", "categories", "brands"] as const;
+const FOLDERS = ["products", "banners", "categories", "brands", "landing"] as const;
 const MAX = 12 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif", "image/gif"];
 
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     const name = slugify(String(form.get("name") ?? "")).slice(0, 40) || undefined;
     const url = await saveImage(Buffer.from(await file.arrayBuffer()), folder as (typeof FOLDERS)[number], {
       name,
-      maxWidth: folder === "banners" ? 2000 : 1600,
+      maxWidth: folder === "banners" || folder === "landing" ? 2000 : 1600,
     });
     return NextResponse.json({ url });
   } catch {

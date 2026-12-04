@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Banknote, BadgePercent, Info, LoaderCircle, LockKeyhole, ShoppingBag, Trash, Truck, X } from "lucide-react";
+import { Banknote, Info, LoaderCircle, LockKeyhole, ShoppingBag, Trash, Truck } from "lucide-react";
 import { useCart, useHydrated } from "@/components/shop/cart-store";
 import { Qty } from "@/components/shop/qty";
 import { normalizePhone } from "@/lib/phone";
@@ -12,10 +12,12 @@ import { taka } from "@/lib/money";
 import { bnDigits } from "@/lib/bn";
 import { trackEvent } from "@/lib/analytics-client";
 import type { Place } from "@/lib/catalog";
-import { placeOrderAction, quoteCheckout, requestCheckoutOtp, saveCheckoutDraft, type Quote } from "./actions";
+import type { SavedDelivery } from "@/lib/saved-delivery";
+import { OTP_CLOSED, OtpDialog, type OtpState } from "@/components/shop/otp-dialog";
+import { placeOrderAction, quoteCheckout, saveCheckoutDraft, type Quote } from "./actions";
 
-type Saved = { name: string; phone: string; districtId: number; thanaId: number | null; addressLine: string; email: string } | null;
-type Errors = Partial<Record<"name" | "phone" | "districtId" | "thanaId" | "addressLine" | "email" | "couponCode", string>>;
+type Saved = SavedDelivery;
+type Errors = Partial<Record<"name" | "phone" | "districtId" | "thanaId" | "addressLine", string>>;
 
 const DRAFT_KEY = "gs-checkout-token";
 const uuid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`);
@@ -30,19 +32,15 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
 
   const [name, setName] = useState(saved?.name ?? "");
   const [phone, setPhone] = useState(saved?.phone ?? "");
-  const [email, setEmail] = useState(saved?.email ?? "");
   const [districtId, setDistrictId] = useState<number | null>(saved?.districtId ?? null);
   const [thanaId, setThanaId] = useState<number | null>(saved?.thanaId ?? null);
   const [addressLine, setAddressLine] = useState(saved?.addressLine ?? "");
-  const [note, setNote] = useState("");
-  const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [lastQuote, setQuote] = useState<Quote | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [submitting, startSubmit] = useTransition();
-  const [otp, setOtp] = useState<{ open: boolean; code: string; message: string; devCode?: string; cooldown: number }>({ open: false, code: "", message: "", cooldown: 0 });
+  const [otp, setOtp] = useState<OtpState>(OTP_CLOSED);
   const started = useRef(0);
   const idemKey = useRef<string>("");
   const draftToken = useRef<string>("");
@@ -68,10 +66,9 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
     const t = setTimeout(async () => {
       setQuoting(true);
       try {
-        const q = await quoteCheckout({ items, districtId, thanaId, couponCode: coupon, phone });
+        const q = await quoteCheckout({ items, districtId, thanaId, couponCode: null, phone });
         if (cancelled) return;
         setQuote(q);
-        if (coupon && q.couponError) setErrors((e) => ({ ...e, couponCode: q.couponError! }));
         if (!tracked.current) {
           tracked.current = true;
           trackEvent("InitiateCheckout", {
@@ -90,14 +87,7 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
       clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, itemsKey, districtId, thanaId, coupon]);
-
-  // OTP resend countdown
-  useEffect(() => {
-    if (otp.cooldown <= 0) return;
-    const t = setTimeout(() => setOtp((o) => ({ ...o, cooldown: o.cooldown - 1 })), 1000);
-    return () => clearTimeout(t);
-  }, [otp.cooldown]);
+  }, [hydrated, itemsKey, districtId, thanaId]);
 
   const saveDraft = useCallback(() => {
     const p = normalizePhone(phone);
@@ -112,12 +102,11 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
     if (!districtId) e.districtId = "জেলা নির্বাচন করুন";
     else if (district && district.thanas.length > 0 && !thanaId) e.thanaId = "থানা/এলাকা নির্বাচন করুন";
     if (addressLine.trim().length < 6) e.addressLine = "পূর্ণ ঠিকানা লিখুন (বাসা, রোড, এলাকা)";
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "সঠিক ইমেইল দিন";
     return e;
   }
 
   function focusFirst(e: Errors) {
-    const first = (["name", "phone", "districtId", "thanaId", "addressLine", "email"] as const).find((k) => e[k]);
+    const first = (["name", "phone", "districtId", "thanaId", "addressLine"] as const).find((k) => e[k]);
     if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
   }
 
@@ -138,12 +127,10 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
         idempotencyKey: idemKey.current,
         name,
         phone,
-        email,
         districtId,
         thanaId,
         addressLine,
-        note,
-        couponCode: coupon ?? "",
+        couponCode: "",
         items,
         otp: withOtp,
         elapsedMs: Date.now() - started.current,
@@ -162,12 +149,11 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
         return;
       }
       setOtp((o) => ({ ...o, open: false }));
-      if (r.field && r.field in ({ name: 1, phone: 1, districtId: 1, thanaId: 1, addressLine: 1, email: 1, couponCode: 1 } as const)) {
+      if (r.field && r.field in ({ name: 1, phone: 1, districtId: 1, thanaId: 1, addressLine: 1 } as const)) {
         setErrors({ [r.field]: r.message });
-        if (r.field === "couponCode") setCoupon(null);
       } else setFormError(r.message);
       if (r.refreshCart) {
-        const q = await quoteCheckout({ items, districtId, thanaId, couponCode: coupon, phone });
+        const q = await quoteCheckout({ items, districtId, thanaId, couponCode: null, phone });
         setQuote(q);
       }
     });
@@ -203,12 +189,6 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
         <span className="text-muted">সাবটোটাল</span>
         <span>{quote ? taka(quote.subtotal) : "—"}</span>
       </div>
-      {quote && quote.discount > 0 && (
-        <div className="flex justify-between text-green">
-          <span>ছাড় ({quote.coupon?.code})</span>
-          <span>−{taka(quote.discount)}</span>
-        </div>
-      )}
       <div className="flex justify-between">
         <span className="text-muted">ডেলিভারি চার্জ{quote?.zone ? ` (${quote.zone.name})` : ""}</span>
         <span>{!districtId ? <span className="text-sm text-muted">জেলা বাছুন</span> : quote ? (quote.deliveryFee === 0 ? <span className="font-semibold text-green">ফ্রি</span> : taka(quote.deliveryFee)) : "—"}</span>
@@ -400,21 +380,6 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
             />
             {err("addressLine")}
           </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="label">
-                ইমেইল <span className="font-normal text-muted">(ঐচ্ছিক)</span>
-              </span>
-              <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={fieldCls("email")} />
-              {err("email")}
-            </label>
-            <label className="block">
-              <span className="label">
-                বিশেষ নির্দেশনা <span className="font-normal text-muted">(ঐচ্ছিক)</span>
-              </span>
-              <input name="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="যেমন: বিকেলে ডেলিভারি দিন" className="field" />
-            </label>
-          </div>
           <div className="flex items-start gap-3 rounded-lg border-2 border-green bg-green-50 p-3">
             <Banknote className="mt-0.5 size-6 shrink-0 text-green" aria-hidden />
             <div>
@@ -424,52 +389,11 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
           </div>
         </section>
 
-        {/* coupon + totals */}
+        {/* totals */}
         <section className="card space-y-4 p-4 lg:sticky lg:top-32 lg:col-start-2 lg:row-start-2" aria-labelledby="total-title">
           <h2 id="total-title" className="sr-only">
             মোট হিসাব
           </h2>
-          {coupon && !errors.couponCode ? (
-            <div className="flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm text-green">
-              <span className="flex items-center gap-2">
-                <BadgePercent className="size-4" aria-hidden /> কুপন <b>{coupon}</b> যোগ হয়েছে
-              </span>
-              <button type="button" onClick={() => setCoupon(null)} className="rounded p-1 hover:bg-white" aria-label="কুপন সরান">
-                <X className="size-4" />
-              </button>
-            </div>
-          ) : (
-            <div>
-              <label htmlFor="coupon" className="label">
-                কুপন কোড
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="coupon"
-                  name="couponCode"
-                  value={couponInput}
-                  onChange={(e) => {
-                    setCouponInput(e.target.value.toUpperCase());
-                    setErrors((x) => ({ ...x, couponCode: undefined }));
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      if (couponInput.trim()) setCoupon(couponInput.trim());
-                    }
-                  }}
-                  className={`${fieldCls("couponCode")} uppercase`}
-                  autoComplete="off"
-                  aria-invalid={!!errors.couponCode}
-                  aria-describedby={errors.couponCode ? "couponCode-error" : undefined}
-                />
-                <button type="button" onClick={() => couponInput.trim() && setCoupon(couponInput.trim())} className="btn-outline shrink-0 px-4">
-                  প্রয়োগ
-                </button>
-              </div>
-              {err("couponCode")}
-            </div>
-          )}
           {totals}
           {quote?.minOrderError && <p className="text-sm text-red-600">{quote.minOrderError}</p>}
           {formError && (
@@ -508,64 +432,7 @@ export function CheckoutForm({ places, saved, hotline }: { places: Place[]; save
         </button>
       </div>
 
-      {otp.open && (
-        <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center" role="dialog" aria-modal="true" aria-labelledby="otp-title">
-          <button className="absolute inset-0 bg-ink/50" onClick={() => setOtp((o) => ({ ...o, open: false }))} aria-label="বন্ধ করুন" tabIndex={-1} />
-          <form
-            className="animate-fade relative w-full max-w-sm rounded-t-2xl bg-white p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-2xl"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (otp.code.replace(/\D/g, "").length === 6) submit(otp.code);
-            }}
-          >
-            <button type="button" onClick={() => setOtp((o) => ({ ...o, open: false }))} className="absolute top-3 right-3 rounded p-1.5 hover:bg-black/5" aria-label="বন্ধ করুন">
-              <X className="size-5" />
-            </button>
-            <h2 id="otp-title" className="text-lg font-bold">
-              মোবাইল নম্বর যাচাই
-            </h2>
-            <p className="mt-1 text-sm text-muted">{otp.message}</p>
-            <input
-              autoFocus
-              value={otp.code}
-              onChange={(e) => setOtp((o) => ({ ...o, code: e.target.value.replace(/[^\d০-৯]/g, "").slice(0, 6) }))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="৬ সংখ্যার কোড"
-              className="field mt-4 text-center text-2xl tracking-[0.4em] placeholder:text-base placeholder:tracking-normal"
-              aria-label="এসএমএস কোড"
-            />
-            {otp.devCode && <p className="mt-2 text-center text-xs text-muted">ডেভেলপমেন্ট মোড — কোড: {otp.devCode}</p>}
-            <button disabled={submitting || otp.code.length < 6} className="btn-orange mt-4 w-full py-3">
-              {submitting ? <LoaderCircle className="size-5 animate-spin" /> : null} যাচাই করে অর্ডার করুন
-            </button>
-            <div className="mt-3 text-center text-sm">
-              {otp.cooldown > 0 ? (
-                <span className="text-muted">{bnDigits(otp.cooldown)} সেকেন্ড পরে আবার কোড চাইতে পারবেন</span>
-              ) : (
-                <button
-                  type="button"
-                  className="text-green underline"
-                  onClick={async () => {
-                    const r = await requestCheckoutOtp(phone);
-                    setOtp((o) => ({ ...o, message: r.message, devCode: r.devCode ?? o.devCode, cooldown: r.ok ? 60 : r.retryAfter ?? 60 }));
-                  }}
-                >
-                  আবার কোড পাঠান
-                </button>
-              )}
-            </div>
-            {hotline && (
-              <p className="mt-3 text-center text-xs text-muted">
-                কোড না পেলে কল করুন:{" "}
-                <a href={`tel:${hotline}`} className="text-green underline">
-                  {bnDigits(hotline)}
-                </a>
-              </p>
-            )}
-          </form>
-        </div>
-      )}
+      <OtpDialog otp={otp} setOtp={setOtp} phone={phone} hotline={hotline} submitting={submitting} onVerify={(code) => submit(code)} />
     </>
   );
 }

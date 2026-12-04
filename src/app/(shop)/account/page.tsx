@@ -3,21 +3,13 @@ import Link from "next/link";
 import { LogOut, Package } from "lucide-react";
 import { getCustomerPhone } from "@/lib/session";
 import { db } from "@/lib/db";
-import { STATUS_LABEL_BN } from "@/lib/order-status";
+import { StatusBadge } from "@/components/shop/order-view";
 import { taka } from "@/lib/money";
 import { bnDigits } from "@/lib/bn";
 import { LoginForm } from "./login-form";
 import { logoutAction } from "./actions";
 
 export const metadata: Metadata = { title: "আমার অর্ডার", robots: { index: false } };
-
-const TONE: Record<string, string> = {
-  DELIVERED: "bg-green-50 text-green",
-  PARTIAL_DELIVERED: "bg-green-50 text-green",
-  CANCELLED: "bg-stone-100 text-muted",
-  RETURNED: "bg-stone-100 text-muted",
-  RETURNING: "bg-stone-100 text-muted",
-};
 
 export default async function AccountPage() {
   const phone = await getCustomerPhone();
@@ -67,7 +59,7 @@ export default async function AccountPage() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONE[o.status] ?? "bg-orange-50 text-orange-dark"}`}>{STATUS_LABEL_BN[o.status]}</span>
+                  <StatusBadge status={o.status} />
                   <p className="mt-1 font-bold">{taka(o.total)}</p>
                 </div>
               </Link>

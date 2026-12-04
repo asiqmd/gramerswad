@@ -159,7 +159,8 @@ export type PlaceOrderInput = {
   ip?: string | null;
   userAgent?: string | null;
   elapsedMs?: number | null;
-  source?: "web" | "admin" | "abandoned";
+  source?: "web" | "admin" | "abandoned" | "landing";
+  landingPageId?: number | null;
   staffId?: number | null;
   abandonedToken?: string | null;
   /** admin-entered phone orders skip the customer-side fraud limits */
@@ -254,6 +255,7 @@ export async function placeOrder(input: PlaceOrderInput) {
           couponCode: coupon?.code ?? null,
           note: input.note?.trim() || null,
           source: input.source ?? "web",
+          landingPageId: input.landingPageId ?? null,
           riskFlags,
           ip: input.ip ?? null,
           userAgent: input.userAgent?.slice(0, 300) ?? null,
@@ -275,7 +277,7 @@ export async function placeOrder(input: PlaceOrderInput) {
             create: {
               type: "STATUS",
               toStatus: "PENDING",
-              message: input.source === "admin" ? "Order created by staff" : "Order placed on the website",
+              message: input.source === "admin" ? "Order created by staff" : input.source === "landing" ? "Order placed on a landing page" : "Order placed on the website",
               staffId: input.staffId ?? null,
             },
           },

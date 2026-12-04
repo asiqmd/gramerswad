@@ -1,6 +1,6 @@
 "use client";
 
-export async function uploadImage(file: File, folder: "products" | "banners" | "categories" | "brands", name?: string): Promise<string> {
+export async function uploadImage(file: File, folder: "products" | "banners" | "categories" | "brands" | "landing", name?: string): Promise<string> {
   const fd = new FormData();
   fd.set("file", file);
   fd.set("folder", folder);

@@ -7,7 +7,7 @@ export const RISK_LABEL: Record<string, { label: string; hint: string; tone: "re
   HIGH_VALUE: { label: "High value", hint: "Order total is above the high-value limit in Settings.", tone: "amber" },
 };
 
-export const SOURCE_LABEL: Record<string, string> = { web: "Website", admin: "Phone order", abandoned: "Recovered cart" };
+export const SOURCE_LABEL: Record<string, string> = { web: "Website", admin: "Phone order", abandoned: "Recovered cart", landing: "Landing page" };
 
 export const CANCEL_REASONS = [
   "Customer cancelled",

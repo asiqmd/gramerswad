@@ -163,6 +163,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             <option value="web">Website</option>
             <option value="admin">Staff (phone)</option>
             <option value="abandoned">Recovered cart</option>
+            <option value="landing">Landing page</option>
           </select>
         </label>
         <label className="flex items-center gap-2 self-center pt-4 text-sm">

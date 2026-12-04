@@ -412,10 +412,10 @@ async function seedCatalogue() {
 
   await db.banner.createMany({
     data: [
-      { title: "শীতের খেজুর গুড় এসে গেছে", subtitle: "যশোরের গাছিদের হাতে তৈরি ঝোলা ও পাটালি গুড়", image: "/img/courtyard.jpg", link: "/collections/gur", position: "HERO_MAIN", sortOrder: 0 },
-      { title: "ঘানি ভাঙা সরিষার তেল", subtitle: "কাঠের ঘানিতে ধীরে ভাঙা, ঝাঁঝ আর ঘ্রাণ অটুট", image: "/img/mustard.jpg", link: "/products/ghani-sorishar-tel", position: "HERO_MAIN", sortOrder: 1 },
-      { title: "গ্রামের বাড়ির খাঁটি স্বাদ", subtitle: "সরাসরি কৃষক ও কারিগরের কাছ থেকে", image: "/img/village.jpg", link: "/pages/about", position: "HERO_MAIN", sortOrder: 2 },
-      { title: "কম্বোতে সাশ্রয়", subtitle: "একসাথে কিনলে কম দাম", image: "/img/still.jpg", link: "/combos", position: "HERO_SIDE", sortOrder: 0 },
+      { title: "গ্রামের স্বাদ, গ্রামের দামে", subtitle: "দালাল ছাড়া, গ্রাম থেকে সরাসরি আপনার ঘরে", image: "/img/village.jpg", link: "/collections/all", position: "HERO_MAIN", sortOrder: 0 },
+      { title: "শীতের খেজুর গুড় এসে গেছে", subtitle: "যশোরের গাছির হাত থেকে সরাসরি — গ্রামের দামে", image: "/img/courtyard.jpg", link: "/collections/gur", position: "HERO_MAIN", sortOrder: 1 },
+      { title: "ঘানি ভাঙা সরিষার তেল", subtitle: "কাঠের ঘানি থেকে সরাসরি আপনার রান্নাঘরে — গ্রামের দামে", image: "/img/mustard.jpg", link: "/products/ghani-sorishar-tel", position: "HERO_MAIN", sortOrder: 2 },
+      { title: "কম্বোতে আরও সাশ্রয়", subtitle: "গ্রামের দাম, একসাথে কিনলে আরও কম", image: "/img/still.jpg", link: "/collections/combo", position: "HERO_SIDE", sortOrder: 0 },
     ],
   });
 
@@ -439,10 +439,62 @@ async function seedCatalogue() {
   console.log(`catalogue: ${PRODUCTS.length} products, ${COMBOS.length} combos, ${CATEGORIES.length} categories`);
 }
 
+/** Sample one-product sales pages (skips any slug that already exists). */
+async function seedLandings() {
+  const pages = [
+    {
+      slug: "sundarban-khalisha-modhu",
+      product: "sundarban-khalisha-modhu",
+      title: "সুন্দরবনের খাঁটি খলিশা ফুলের মধু — সরাসরি মৌয়ালের কাছ থেকে",
+      subtitle: "কোনো চিনি বা সিরাপ মেশানো নয়। পছন্দ না হলে ডেলিভারির সময়ই ফেরত দিন।",
+      badge: "শীতের অফার",
+      benefits: ["কোনো চিনি বা সিরাপ মেশানো নয়", "সুন্দরবনের মৌয়ালদের কাছ থেকে সরাসরি", "ফুড-গ্রেড বোতলে লিক-প্রুফ প্যাকিং", "পণ্য হাতে পেয়ে, দেখে তারপর টাকা দিন"],
+      body: "## খলিশা ফুলের মধু কেন আলাদা\n\nচৈত্র মাসে সুন্দরবনে খলিশা ফুল ফোটে। এই মধু হালকা রঙের, **মিষ্টি ঘ্রাণের**, আর শীতে জমে যেতে পারে।",
+      faqs: [
+        { q: "মধু জমে গেছে, এটা কি ভেজাল?", a: "না। খাঁটি মধু শীতে জমে যেতে পারে। কুসুম গরম পানিতে বোতল রাখলে আবার তরল হয়ে যায়।" },
+        { q: "কত দিনে ডেলিভারি পাব?", a: "ঢাকার ভেতরে ১-২ দিন, ঢাকার বাইরে ২-৪ দিন।" },
+      ],
+    },
+    {
+      slug: "ghani-sorishar-tel",
+      product: "ghani-sorishar-tel",
+      title: "কাঠের ঘানিতে ভাঙা খাঁটি সরিষার তেল — গ্রামের দামে",
+      subtitle: "ঝাঁঝালো ঘ্রাণ, ভর্তা-ভাজি-আচারে সেই পুরোনো স্বাদ।",
+      badge: "সবচেয়ে বেশি বিক্রি",
+      benefits: ["কাঠের ঘানিতে ধীরে ভাঙা", "কোনো রং বা কেমিক্যাল মেশানো নয়", "সিল করা বোতলে নিরাপদ প্যাকিং", "ক্যাশ অন ডেলিভারি, সারা দেশে"],
+      body: null,
+      faqs: [{ q: "বোতল ভেঙে গেলে কী হবে?", a: "ডেলিভারির সময় দেখে নিন। ভাঙা বা লিক থাকলে সঙ্গে সঙ্গে ফেরত দিন, কোনো টাকা লাগবে না।" }],
+    },
+    {
+      slug: "khejurer-patali-gur",
+      product: "khejurer-patali-gur",
+      title: "যশোরের খেজুরের পাটালি গুড় — গাছির হাত থেকে সরাসরি",
+      subtitle: "শীতের ভোরের রস জ্বাল দিয়ে বানানো, চিনি মেশানো নয়।",
+      badge: "মৌসুমি",
+      benefits: ["শীতের টাটকা রস থেকে তৈরি", "চিনি বা হাইড্রোজ মেশানো নয়", "গাছির কাছ থেকে সরাসরি, তাই দাম কম", "পণ্য হাতে পেয়ে টাকা দিন"],
+      body: null,
+      faqs: [],
+    },
+  ];
+  let made = 0;
+  for (const [i, p] of pages.entries()) {
+    if (await db.landingPage.findUnique({ where: { slug: p.slug } })) continue;
+    const product = await db.product.findUnique({ where: { slug: p.product }, select: { id: true } });
+    if (!product) continue;
+    const { product: _slug, ...data } = p;
+    await db.landingPage.create({ data: { ...data, productId: product.id, sortOrder: i } });
+    made++;
+  }
+  if (made) console.log(`landing pages: ${made}`);
+}
+
 async function main() {
   await seedLocations();
   await seedSettingsAndOwner();
-  if (process.env.SEED_SAMPLE !== "0") await seedCatalogue();
+  if (process.env.SEED_SAMPLE !== "0") {
+    await seedCatalogue();
+    await seedLandings();
+  }
 }
 
 main()
